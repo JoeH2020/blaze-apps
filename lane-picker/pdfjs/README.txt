@@ -1,0 +1,1 @@
+pdf.js 4.4.168 (pdfjs-dist from npm, sha512 MbkAjpwka/dMHaCfQ75RY1FXX3IewBVu6NGZOcxerRFlaBiIkZmUoR0jotX5VUzYZEXAGzSFtknWs5xRKliXPA==), build/pdf.min.mjs and build/pdf.worker.min.mjs renamed to .js so the BLAZE Apps worker serves them as text/javascript. Apache 2.0, see LICENSE.txt.

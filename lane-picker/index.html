@@ -196,7 +196,7 @@ h3.opt{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:13px;col
 <div id="err"></div>
 <script>
 window.onerror=function(m){const e=document.getElementById("err");if(e){e.style.display="block";e.textContent="Something went wrong: "+m+". Your lanes are saved. Refresh the page."}};
-const APPV="2026-12-08.1";
+const APPV="2026-12-08.2";
 const DEFT=["08:15","09:40","10:45"],KEY="blazeLiveLanes_v6",CKEY="blazeLiveClasses_v1",DEFZ="Combat, Strength, Cardio";let cur=0,picking=null,pending=null,tileId=null;
 function blank(){return{zones:DEFZ,lanes:8,off:[],people:[],draw:{}}}
 const TRE=/^([01]\d|2[0-3]):[0-5]\d$/;
@@ -292,8 +292,8 @@ window._sk=sk;if(sk.length){const im=document.getElementById("imp");im.innerHTML
 save();render()}
 function addSkipped(){const s=S();const sk=window._sk||[];let n=0;sk.forEach(nm=>{if(!findP(nm)){s.people.push({name:nm,pre:"",walk:false,src:""});n++}});window._sk=[];document.getElementById("imp").textContent=`Added ${n} more.`;save();render()}
 async function pdfIn(inp){const f=inp.files[0];inp.value="";if(!f)return;document.getElementById("imp").textContent="Reading PDF...";
-try{const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
-const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;let lines=[];
+try{const pdfjs=await import(new URL("pdfjs/pdf.min.js",location.href).href);pdfjs.GlobalWorkerOptions.workerSrc=new URL("pdfjs/pdf.worker.min.js",location.href).href;
+const doc=await pdfjs.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let lines=[];
 const MEM=/^(HA\d+|\d{5,})$/i;const HDR=/^(name|#|membership( no\.?)?|station|status|attended?|attende|member|age|first time\??|\(if <18\))$/i;const pages=[];
 for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();
 pages.push(tc.items.filter(it=>it.str.trim()).map(it=>({s:it.str.trim(),x:it.transform[4],y:it.transform[5],h:Math.abs(it.transform[3])||it.height||0})))}
