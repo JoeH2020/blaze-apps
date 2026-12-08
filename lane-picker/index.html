@@ -114,6 +114,9 @@ h3.opt{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:13px;col
 @media (max-width:1000px){.steps{grid-template-columns:1fr}}
 .rgt tr.ns td{color:#999;text-decoration:line-through}.rgt tr.ns td.how2{text-decoration:none;color:#b33}
 .startcard{display:none;align-items:center;gap:6px;cursor:pointer;background:linear-gradient(135deg,rgba(232,56,13,.22),rgba(232,56,13,.06));border:1px solid rgba(232,56,13,.55);border-radius:14px;padding:14px 16px;margin:10px 0 14px}.startcard .t1{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:17px}.startcard .t2{font-size:14px;color:#ddd;margin-top:3px}.full .startcard{display:none!important}
+.classbar{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;background:#151515;border:1px solid #2a2a2a;border-radius:14px;padding:10px 14px;margin:0 0 12px}.classbar .cb1{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:15px}.classbar .cb2{font-size:13px;color:var(--mut);margin-top:2px}.classbar .btn{padding:8px 12px;font-size:13px}.full .classbar{display:none}
+#cfg .panel h2{margin-top:4px}.cfgrow{display:grid;grid-template-columns:1fr auto 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #202020}.cfgrow input{font-size:20px;padding:12px}.cfgrow .cn{font-size:13px;color:var(--mut);min-width:84px;text-align:right}.cfgrow .x{background:#232323;border:1px solid #333;color:#aaa;border-radius:10px;height:44px;font-size:20px;cursor:pointer}
+#cfgdate{font-size:20px;padding:12px}
 #err{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#5a1010;border:1px solid #c33;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px}
 </style></head><body><div class="wrap" id="app">
 <header>
@@ -121,6 +124,7 @@ h3.opt{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:13px;col
 <div class="row" style="flex:0 0 auto;gap:10px"><div class="tabs" id="tabs"></div><button class="btn ghost" onclick="openRg()">Register</button><button class="btn ghost" id="fullbtn" onclick="toggleFull()">Board only</button><button class="btn ghost" onclick="openSetup()">Set-up</button></div>
 </header>
 <div class="bar"></div>
+<div class="classbar" id="classbar" onclick="openCfg()"><div><div class="cb1" id="cbdate"></div><div class="cb2" id="cbtimes"></div></div><button class="btn ghost">Change</button></div>
 <div class="stepper"><a onclick="go('s1')"><b>1</b>Add people</a><span>&rsaquo;</span><a onclick="go('s2')"><b>2</b>Give out lanes</a><span>&rsaquo;</span><a onclick="go('s3')"><b>3</b>No-shows &amp; register</a></div>
 <div id="startcard" class="startcard" onclick="go('s1')"><b class="num">1</b><div><div class="t1">START HERE: ADD THE PEOPLE FOR THIS CLASS</div><div class="t2">Tap here, then paste the register. Or skip it and tap a free lane to add people one by one.</div></div></div>
 <div class="stats" id="stats"></div>
@@ -157,7 +161,7 @@ h3.opt{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:13px;col
 <h3 class="opt">End of class</h3>
 <p class="how">Tap <b>Register</b> at the top to see everyone with their lane, and print or save it.</p>
 <div class="row" style="margin-top:8px"><button class="btn" onclick="openRg()">Open register</button><button class="btn ghost" onclick="copyList()">Copy lane list</button></div>
-<p class="muted" style="margin-top:14px">Each class (08:15, 09:40, 10:45) is separate: pick it at the top first.</p></div>
+<p class="muted" style="margin-top:14px" id="clhelp"></p></div>
 </div>
 <div class="ov" id="ov"><div class="ovc"><div class="who" id="ovwho"></div><div id="ovst"></div><div class="row"><button class="btn ghost" onclick="walkPick(true)">Pick again</button><button class="btn" style="flex:1;font-size:20px;padding:16px" onclick="walkAllocate()">ALLOCATE</button></div><button class="btn ghost" style="margin-top:10px;width:100%" onclick="closeOv('ov')">Cancel</button></div></div>
 <div class="ov" id="done" onclick="closeOv('done')"><div class="ovc"><div class="who" id="donewho"></div><div id="donest"></div><button class="btn big" onclick="closeOv('done')">DONE</button></div></div>
@@ -175,17 +179,38 @@ h3.opt{font-family:Saira;font-weight:700;letter-spacing:1.5px;font-size:13px;col
 <div class="row noprint" style="flex:0 0 auto"><button class="btn ghost" id="rgsort" onclick="rgToggle()">Sort by lane</button><button class="btn ghost" onclick="rgCopy()">Copy</button><button class="btn" onclick="window.print()">Print / Save PDF</button><button class="btn ghost" onclick="closeRg()">Close</button></div></div>
 <table class="rgt"><thead><tr><th>#</th><th>NAME</th><th>STATION</th><th>HOW</th><th>HERE</th></tr></thead><tbody id="rgbody"></tbody></table>
 </div></div>
+<div class="scr" id="cfg"><div class="in">
+<div class="top"><h1>CLASS <span>SET-UP</span></h1></div>
+<p class="how" style="margin-top:10px">Set the date and the class start times before you start. Each class keeps its own people and lanes.</p>
+<div class="panel" style="margin-top:12px"><h2>DATE</h2><input type="date" id="cfgdate">
+<h2 style="margin-top:18px">CLASS TIMES</h2><div id="cfgrows"></div>
+<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="cfgAdd()">+ Add A Class</button><button class="btn ghost" onclick="cfgDefaults()">Use Usual Times</button></div>
+<div class="warn" id="cfgmsg"></div>
+<button class="btn big" onclick="cfgSave()">Save And Start</button>
+<button class="btn ghost" id="cfgcancel" style="width:100%;margin-top:10px" onclick="closeCfg()">Cancel</button>
+<p class="muted" style="margin-top:12px">Changing a time keeps that class's people and lanes. Removing a class hides it; its lanes come back if you add the same time again. Everything is saved on this device only.</p></div>
+</div></div>
 <footer>Built by <b>Joe Haigh</b> for BLAZE Live &bull; David Lloyd Hatfield &bull; version <span id="ver"></span></footer>
 <div id="upd" style="display:none;position:fixed;left:10px;right:10px;top:10px;z-index:98;background:#1d3d1d;border:1px solid #3f9e45;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;text-align:center" onclick="goUpdate()">A newer version is ready. <b style="text-decoration:underline">Tap here to load it.</b> Your lanes are kept.</div>
 </div>
 <div id="err"></div>
 <script>
 window.onerror=function(m){const e=document.getElementById("err");if(e){e.style.display="block";e.textContent="Something went wrong: "+m+". Your lanes are saved. Refresh the page."}};
-const APPV="2026-10-20.1";
-const CL=["08:15","09:40","10:45"],KEY="blazeLiveLanes_v6",DEFZ="Combat, Strength, Cardio";let cur=0,picking=null,pending=null,tileId=null;
+const APPV="2026-12-08.1";
+const DEFT=["08:15","09:40","10:45"],KEY="blazeLiveLanes_v6",CKEY="blazeLiveClasses_v1",DEFZ="Combat, Strength, Cardio";let cur=0,picking=null,pending=null,tileId=null;
 function blank(){return{zones:DEFZ,lanes:8,off:[],people:[],draw:{}}}
+const TRE=/^([01]\d|2[0-3]):[0-5]\d$/;
+const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let db={};try{db=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){db={}}
-CL.forEach(c=>{const d=db[c];if(!d||typeof d!=="object"||!Array.isArray(d.people)||!Array.isArray(d.off)||typeof d.draw!=="object"||!d.draw)db[c]=blank()});
+if(!db||typeof db!=="object"||Array.isArray(db))db={};
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem(CKEY)||"null")}catch(e){cfg=null}
+const cfgNew=!(cfg&&typeof cfg==="object"&&Array.isArray(cfg.times));
+if(cfgNew){cfg={date:"",times:DEFT.slice()}}
+cfg.times=[...new Set(cfg.times.filter(t=>TRE.test(t)))].sort();if(!cfg.times.length)cfg.times=DEFT.slice();
+let CL=cfg.times.slice();
+const okD=d=>d&&typeof d==="object"&&Array.isArray(d.people)&&Array.isArray(d.off)&&typeof d.draw==="object"&&d.draw;
+function fixDb(){CL.forEach(c=>{if(!okD(db[c]))db[c]=blank()})}
+fixDb();
 const ICON={
 cardio:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="15.5" cy="4" r="2.2"/><path d="M13.4 7.1c.5-.3 1.2-.3 1.7.1l2.3 2 2.5.6c.6.1.9.7.8 1.2-.1.6-.7.9-1.2.8l-2.8-.7a1 1 0 0 1-.4-.2l-1.2-1-1.1 3.2 2.6 2.2c.3.2.4.5.4.8l.3 4.4c0 .6-.4 1.1-1 1.1-.6 0-1-.4-1.1-.9l-.2-3.9-2.6-2.1-1.2 3.1c-.1.3-.3.5-.6.6l-4 1.8c-.5.2-1.1 0-1.4-.5-.2-.5 0-1.1.5-1.4l3.6-1.6 2.6-7-1.4.6-1.4 2.6c-.3.5-.9.7-1.4.4-.5-.3-.7-.9-.4-1.4l1.6-3c.1-.2.3-.4.5-.5z"/></svg>',
 strength:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="9" width="2.5" height="6" rx="1"/><rect x="4.8" y="6.5" width="3.2" height="11" rx="1.2"/><rect x="8" y="10.8" width="8" height="2.4" rx="1"/><rect x="16" y="6.5" width="3.2" height="11" rx="1.2"/><rect x="19.5" y="9" width="2.5" height="6" rx="1"/></svg>',
@@ -193,7 +218,7 @@ combat:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3h6.2C17.6 3 
 const zoneIcon=z=>{z=z.toLowerCase();return /tread|cardio|run|bike/.test(z)?ICON.cardio:/strength|weight|dumb/.test(z)?ICON.strength:ICON.combat};
 const zcol=(z,zi)=>{z=z.toLowerCase();return /tread|cardio|run|bike/.test(z)?0:/strength|weight|dumb/.test(z)?1:/combat|box|bag/.test(z)?2:3};
 const ZHEX=["#3f9e45","#3563c9","#e0271f","#8a5cd6"],ZHEAD=["#5cc062","#5b86e6","#ff4a3d","#a77ff0"];
-const S=()=>db[CL[cur]];
+const S=()=>{if(cur>=CL.length)cur=0;if(!okD(db[CL[cur]]))db[CL[cur]]=blank();return db[CL[cur]]};
 let saveWarned=false;function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!saveWarned){saveWarned=true;alert("This browser is not saving. Keep this tab open and do not refresh.")}}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clean=t=>String(t||"").replace(/\s+/g," ").trim();
@@ -209,7 +234,7 @@ function unplace(p){const s=S();if(p.pre)p.pre="";delete s.draw[p.name];p.src=""
 function place(p,id,src){const s=S();const w=who(id);if(w&&w.p!==p)return false;unplace(p);p.noshow=false;if(src==="tap"){p.pre=id;p.src="tap"}else{s.draw[p.name]=id;p.walk=true;p.src="walk"}return true}
 function newWalkIn(){const s=S();let k=1;while(s.people.some(q=>q.name.toLowerCase()==="walk-in "+k))k++;return "Walk-in "+k}
 function render(){const s=S();
-document.getElementById("tabs").innerHTML=CL.map((c,i)=>`<button class="${i==cur?"on":""}" onclick="switchClass(${i})">${c}</button>`).join("");
+renderCls();document.getElementById("tabs").innerHTML=CL.map((c,i)=>`<button class="${i==cur?"on":""}" onclick="switchClass(${i})">${c}</button>`).join("");
 const all=spots(),live=all.filter(x=>!s.off.includes(x.id)),taken=all.filter(x=>who(x.id)).length,req=s.people.filter(p=>p.pre&&p.src!=="tap").length,waiting=s.people.filter(p=>!laneOf(p)&&!p.noshow).length,ns=s.people.filter(p=>p.noshow).length;
 document.getElementById("stats").innerHTML=`<div class="stat hot"><b>${taken}/${live.length}</b><span>Lanes allocated</span></div><div class="stat"><b>${s.people.length}</b><span>In the class</span></div><div class="stat"><b>${req}</b><span>Requested</span></div><div class="stat"><b>${waiting}</b><span>Still to place</span></div><div class="stat"><b>${live.length-taken}</b><span>Free lanes</span></div>${ns?`<div class="stat"><b>${ns}</b><span>No-shows</span></div>`:""}`;
 const zs=zones();const bd=document.getElementById("board");bd.className="sgrid";bd.style.setProperty("--zc",zs.length);
@@ -330,13 +355,44 @@ function howOf(p){if(p.noshow)return "No-show";const t=p.took?", replaced no-sho
 function rgRows(){const s=S();const sp=spots();const ord=id=>{const x=sp.find(y=>y.id===id);return x?x.n*100+x.zi:1e6};
 const rows=s.people.map(p=>({p,id:laneOf(p),how:howOf(p)}));rows.sort(rgByLane?(a,b)=>ord(a.id)-ord(b.id)||a.p.name.localeCompare(b.p.name):(a,b)=>a.p.name.localeCompare(b.p.name));return rows}
 function drawRg(){const rows=rgRows();document.getElementById("rgcl").textContent=CL[cur];const placed=rows.filter(r=>r.id).length;
-const nsn=rows.filter(r=>r.p.noshow).length;document.getElementById("rgsum").textContent=`${rows.length} ${rows.length==1?"person":"people"}, ${placed} with a lane${nsn?`, ${nsn} no-show`:""}${rows.length-placed-nsn?`, ${rows.length-placed-nsn} not placed`:""}. David Lloyd Hatfield, ${today()}`;
+const nsn=rows.filter(r=>r.p.noshow).length;document.getElementById("rgsum").textContent=`${rows.length} ${rows.length==1?"person":"people"}, ${placed} with a lane${nsn?`, ${nsn} no-show`:""}${rows.length-placed-nsn?`, ${rows.length-placed-nsn} not placed`:""}. David Lloyd Hatfield, ${evDate()}`;
 document.getElementById("rgbody").innerHTML=rows.map((r,i)=>{const x=r.id&&spotById(r.id);return `<tr class="${r.p.noshow?"ns":r.id?"":"np"}"><td>${i+1}</td><td>${esc(r.p.name)}</td><td class="stn">${x?`<span class="dot" style="background:${ZHEX[x.c]}"></span>${esc(lab(x))}`:"&ndash;"}</td><td class="how2">${esc(r.how)}</td><td class="box"><span></span></td></tr>`}).join("")||'<tr><td colspan="5">Nobody in this class yet.</td></tr>'}
 function rgCopy(){copyText(`BLAZE Live ${CL[cur]} register\n`+rgRows().map((r,i)=>`${i+1}. ${r.p.name}\t${r.id||"Not placed"}\t${r.how}`).join("\n"))}
 
 let newV=null;function checkUpdate(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const APPV="([^"]+)"/);if(m&&m[1]!==APPV){newV=m[1];document.getElementById("upd").style.display="block"}}).catch(()=>{})}
 function goUpdate(){save();location.replace(location.pathname+"?v="+encodeURIComponent(newV||Date.now()))}
+function fmtDate(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");const d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"}).replace(",","")}
+function evDate(){return fmtDate(cfg.date)}
+function renderCls(){document.getElementById("hdate").textContent=evDate().replace(/^\w+ /,"").toUpperCase();document.getElementById("cbdate").textContent=evDate().toUpperCase()+(cfg.date&&cfg.date!==isoToday()?" (NOT TODAY)":"");
+document.getElementById("cbtimes").textContent=CL.length+(CL.length==1?" class: ":" classes: ")+CL.join(", ");
+document.getElementById("clhelp").textContent=CL.length>1?"Each class ("+CL.join(", ")+") is separate: pick it at the top first.":"Change the date or class times with the bar at the top."}
+let cfgRows=[];
+const hasPeople=k=>okD(db[k])&&db[k].people.length>0;
+function openCfg(first){document.getElementById("cfgdate").value=first||!cfg.date?isoToday():cfg.date;cfgRows=CL.map(t=>({orig:t,t}));document.getElementById("cfgmsg").textContent="";document.getElementById("cfgcancel").style.display=cfgNew&&!localStorage.getItem(CKEY)?"none":"block";drawCfg();document.getElementById("cfg").classList.add("show");document.getElementById("cfg").scrollTop=0}
+function closeCfg(){document.getElementById("cfg").classList.remove("show")}
+function drawCfg(){document.getElementById("cfgrows").innerHTML=cfgRows.map((r,i)=>{const k=r.orig||r.t;const n=k&&okD(db[k])?db[k].people.length:0;return `<div class="cfgrow"><input type="time" value="${esc(r.t)}" oninput="cfgRows[${i}].t=this.value;drawCfgN(${i})" onchange="cfgRows[${i}].t=this.value;drawCfgN(${i})" aria-label="Class ${i+1} start time"><div class="cn">${cfgN(r)}</div><button class="x" onclick="cfgDel(${i})" aria-label="Remove this class">&times;</button></div>`}).join("")||'<p class="muted">No classes. Tap Add A Class.</p>'}
+function cfgN(r){const k=r.orig||r.t;const n=k&&okD(db[k])?db[k].people.length:0;return n?n+(n==1?" person":" people")+(r.orig?"":" saved"):r.orig?"No one yet":"New class"}
+function drawCfgN(i){const el=document.querySelectorAll("#cfgrows .cn")[i];if(el&&cfgRows[i])el.textContent=cfgN(cfgRows[i])}
+function cfgAdd(){const last=cfgRows.length?cfgRows[cfgRows.length-1].t:"";let t="";const m=TRE.exec(last)?last.split(":").map(Number):null;if(m){const mins=m[0]*60+m[1]+60;if(mins<24*60)t=String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")}cfgRows.push({orig:"",t});drawCfg()}
+function cfgDel(i){const r=cfgRows[i];if(!r)return;if(r.orig&&hasPeople(r.orig)&&!confirm("The "+r.orig+" class has "+db[r.orig].people.length+(db[r.orig].people.length==1?" person":" people")+" saved. Remove it from the list? Their lanes stay on this device and come back if you add "+r.orig+" again."))return;cfgRows.splice(i,1);drawCfg()}
+function cfgDefaults(){const keep=cfgRows.filter(r=>r.orig);cfgRows=DEFT.map(t=>{const k=keep.find(r=>r.orig===t);return {orig:k?k.orig:(okD(db[t])?t:""),t}});drawCfg()}
+function cfgSave(){const m=document.getElementById("cfgmsg");const date=document.getElementById("cfgdate").value;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){m.textContent="Pick the date.";return}
+const rows=cfgRows.map(r=>({orig:r.orig,t:String(r.t||"").slice(0,5)}));
+if(!rows.length){m.textContent="Add at least one class.";return}
+if(rows.some(r=>!TRE.test(r.t))){m.textContent="Every class needs a start time.";return}
+if(new Set(rows.map(r=>r.t)).size!==rows.length){m.textContent="Two classes have the same time. Change or remove one.";return}
+const curKey=CL[cur];const nd={};
+const carried=new Set(rows.filter(r=>r.orig).map(r=>r.orig));
+Object.keys(db).forEach(k=>{if(!carried.has(k))nd[k]=db[k]});
+rows.forEach(r=>{const t=r.t;if(r.orig){if(nd[t]&&t!==r.orig&&hasPeople(t)){nd["Saved "+t+" "+new Date().toISOString()]=nd[t]}nd[t]=db[r.orig]}else if(!okD(nd[t]))nd[t]=blank()});
+const oldDate=cfg.date;const times=rows.map(r=>r.t).sort();
+if(oldDate&&oldDate!==date&&times.some(t=>okD(nd[t])&&nd[t].people.length)&&confirm("The date has changed. Clear everyone from these classes so you start fresh? Tap Cancel to keep them.")){times.forEach(t=>{const d=nd[t];if(okD(d)){d.people=[];d.draw={}}})}
+db=nd;cfg={date,times};CL=times.slice();fixDb();
+const move=rows.find(r=>r.orig===curKey);const nk=move?move.t:curKey;cur=Math.max(0,CL.indexOf(nk));
+try{localStorage.setItem(CKEY,JSON.stringify(cfg))}catch(e){}
+save();picking=null;pending=null;closeCfg();switchClass(cur)}
 function today(){return new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"}).replace(",","")}
-document.getElementById("hdate").textContent=today().replace(/^\w+ /,"").toUpperCase();document.getElementById("ver").textContent=APPV;checkUpdate();setInterval(checkUpdate,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
-render();
+document.getElementById("ver").textContent=APPV;checkUpdate();setInterval(checkUpdate,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+render();if(cfgNew||cfg.date!==isoToday())openCfg(true);
 </script></body></html>
